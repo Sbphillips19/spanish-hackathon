@@ -1,0 +1,14 @@
+{
+  "/api/adapt/route": "app/api/adapt/route.js",
+  "/api/ai-insights/route": "app/api/ai-insights/route.js",
+  "/api/fetch-article/route": "app/api/fetch-article/route.js",
+  "/api/generate-article/route": "app/api/generate-article/route.js",
+  "/api/generate-flashcards/route": "app/api/generate-flashcards/route.js",
+  "/api/generate-lesson/route": "app/api/generate-lesson/route.js",
+  "/api/translate-article/route": "app/api/translate-article/route.js",
+  "/api/translate/route": "app/api/translate/route.js",
+  "/learn/page": "app/learn/page.js",
+  "/onboarding/page": "app/onboarding/page.js",
+  "/page": "app/page.js",
+  "/upload-simple/page": "app/upload-simple/page.js"
+}

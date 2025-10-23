@@ -1,0 +1,3 @@
+{
+  "/api/generate-vocab/route": "app/api/generate-vocab/route.js"
+}

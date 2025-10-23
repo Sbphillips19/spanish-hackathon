@@ -1,0 +1,117 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum DataSource {
+  WIKTEXTRACT
+  UNIMORPH
+  OPENAI_COMPLETION
+  OPENAI_AUDIT
+  MANUAL
+}
+
+enum ParadigmStatus {
+  pending
+  filled
+  needs_review
+}
+
+enum AuditStatus {
+  pending
+  pass
+  changes_requested
+  rejected
+}
+
+model VerbLemma {
+  id             String           @id @default(cuid())
+  lemma          String
+  englishGloss   String?
+  frequencyRank  Int?
+  pilotSample    Boolean          @default(false)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+  forms          VerbForm[]
+  paradigm       VerbParadigm?
+  audits         ParadigmAudit[]
+  sources        LemmaSource[]
+  @@unique([lemma])
+  @@index([frequencyRank])
+}
+
+model LemmaSource {
+  id            String      @id @default(cuid())
+  lemmaId       String
+  lemma         VerbLemma   @relation(fields: [lemmaId], references: [id], onDelete: Cascade)
+  dataset       DataSource
+  sourceLemmaId String?
+  metadata      Json?
+  fetchedAt     DateTime    @default(now())
+  @@index([lemmaId, dataset])
+  @@unique([lemmaId, dataset, sourceLemmaId])
+}
+
+model VerbForm {
+  id             String      @id @default(cuid())
+  lemmaId        String
+  lemma          VerbLemma   @relation(fields: [lemmaId], references: [id], onDelete: Cascade)
+  slot           String
+  form           String
+  normalizedForm String
+  source         DataSource
+  confidence     Float?
+  features       Json?
+  isComplete     Boolean     @default(true)
+  createdAt      DateTime    @default(now())
+  updatedAt      DateTime    @updatedAt
+  @@unique([lemmaId, slot, source])
+  @@index([lemmaId, slot])
+}
+
+model VerbParadigm {
+  id                    String         @id @default(cuid())
+  lemmaId               String         @unique
+  lemma                 VerbLemma      @relation(fields: [lemmaId], references: [id], onDelete: Cascade)
+  status                ParadigmStatus @default(pending)
+  formMap               Json
+  slotCount             Int
+  filledAt              DateTime?
+  generatorModel        String?
+  generatorTemperature  Float?
+  createdAt             DateTime       @default(now())
+  updatedAt             DateTime       @updatedAt
+}
+
+model ParadigmAudit {
+  id            String      @id @default(cuid())
+  lemmaId       String
+  lemma         VerbLemma   @relation(fields: [lemmaId], references: [id], onDelete: Cascade)
+  status        AuditStatus @default(pending)
+  auditorModel  String?
+  summary       String?
+  issues        Json?
+  createdAt     DateTime    @default(now())
+  @@index([lemmaId, status])
+}
+
+model CoverageSnapshot {
+  id                    String    @id @default(cuid())
+  generatedAt           DateTime  @default(now())
+  lemmaCount            Int
+  paradigmCompleted     Int
+  totalForms            Int
+  missingForms          Int
+  pilotLemmaCount       Int
+  notes                 Json?
+}

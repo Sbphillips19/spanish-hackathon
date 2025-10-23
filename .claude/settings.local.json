@@ -1,0 +1,29 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(npm install openai zustand)",
+      "Bash(npm run dev)",
+      "WebSearch",
+      "Bash(npm install swiper)",
+      "Bash(npm install @prisma/client prisma p-queue zod tsx axios csv-parse dotenv --save)",
+      "Bash(mkdir -p packages/database packages/scripts/src lib/shared)",
+      "Bash(npx prisma init --output packages/database/prisma --skip-prisma-studio)",
+      "Bash(npx prisma init --datasource-provider postgresql)",
+      "Bash(npm install rss-parser)",
+      "Bash(npm install rss-parser --workspace @spanish/web)",
+      "Bash(npm install)",
+      "Bash(npm install --legacy-peer-deps)",
+      "Bash(kill 56127)",
+      "Bash(pkill -f \"next dev\")",
+      "Bash(cat .env.local)",
+      "Bash(npm install cheerio)",
+      "Bash(curl -X POST http://localhost:3000/api/fetch-article -H \"Content-Type: application/json\" -d '{\"\"\"\"url\"\"\"\": \"\"\"\"https://www.espn.com/nba/story/_/id/43166686/sources-bettors-allegedly-got-injury-info-lebron-james\"\"\"\"}')",
+      "Bash(curl -s http://localhost:3000/my-lessons)",
+      "Bash(curl -s http://localhost:3000/learn)",
+      "Bash(pbcopy)",
+      "Bash(cat /Users/stephenphillips/Desktop/hackathon/spanish/spanish/apps/web/.env.local)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

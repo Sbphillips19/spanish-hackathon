@@ -1,0 +1,8 @@
+[00:00:01.556] Server  LOG      ✓ Ready in 1357ms
+[00:00:51.638] Browser INFO    %cDownload the React DevTools for a better development experience: https://react.dev/link/react-devtools font-weight:bold
+[00:01:11.142] Server  ERROR   Error translating words: SyntaxError: Unexpected end of JSON input
+[00:02:39.798] Browser LOG     🔍 Language detection: {"contentPreview":"Washington Wizards vs. Milwaukee Bucks: Game Highlights (1:10) MILWAUKEE -- Since the NBA released its regular-season schedule in August, Khris Middle","detectedLanguage":"english","titlePreview":"Middleton: Reception in Milwaukee 'meant world'","url":"https://www.espn.com/nba/story/_/id/46692307/khris-middleton-appreciative-reception-milwaukee-return"}
+[00:02:39.798] Browser LOG     🌐 English detected - translating to Spanish...
+[00:02:46.318] Server  LOG     ✅ Translation successful: {}
+[00:02:46.427] Browser LOG     ✅ Translation complete: {"spanishContentPreview":"Washington Wizards vs. Milwaukee Bucks: Resumen del partido (1:10) MILWAUKEE -- Desde que la NBA publicó su calendario de la temporada regular en agos","spanishTitle":"Middleton: La recepción en Milwaukee 'significó el mundo'"}
+[00:02:46.427] Browser LOG     📊 Learned from uploaded article: {"difficulty":2,"source":"espn.com","topic":"sports","totalUploaded":1}

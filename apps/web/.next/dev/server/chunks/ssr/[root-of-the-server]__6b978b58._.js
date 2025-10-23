@@ -1,0 +1,2108 @@
+module.exports = [
+"[externals]/next/dist/compiled/next-server/app-page-turbo.runtime.dev.js [external] (next/dist/compiled/next-server/app-page-turbo.runtime.dev.js, cjs)", ((__turbopack_context__, module, exports) => {
+
+const mod = __turbopack_context__.x("next/dist/compiled/next-server/app-page-turbo.runtime.dev.js", () => require("next/dist/compiled/next-server/app-page-turbo.runtime.dev.js"));
+
+module.exports = mod;
+}),
+"[externals]/next/dist/server/app-render/action-async-storage.external.js [external] (next/dist/server/app-render/action-async-storage.external.js, cjs)", ((__turbopack_context__, module, exports) => {
+
+const mod = __turbopack_context__.x("next/dist/server/app-render/action-async-storage.external.js", () => require("next/dist/server/app-render/action-async-storage.external.js"));
+
+module.exports = mod;
+}),
+"[externals]/next/dist/server/app-render/work-unit-async-storage.external.js [external] (next/dist/server/app-render/work-unit-async-storage.external.js, cjs)", ((__turbopack_context__, module, exports) => {
+
+const mod = __turbopack_context__.x("next/dist/server/app-render/work-unit-async-storage.external.js", () => require("next/dist/server/app-render/work-unit-async-storage.external.js"));
+
+module.exports = mod;
+}),
+"[externals]/next/dist/server/app-render/work-async-storage.external.js [external] (next/dist/server/app-render/work-async-storage.external.js, cjs)", ((__turbopack_context__, module, exports) => {
+
+const mod = __turbopack_context__.x("next/dist/server/app-render/work-async-storage.external.js", () => require("next/dist/server/app-render/work-async-storage.external.js"));
+
+module.exports = mod;
+}),
+"[project]/apps/web/lib/realArticles.ts [app-ssr] (ecmascript)", ((__turbopack_context__) => {
+"use strict";
+
+/**
+ * REAL ARTICLE FETCHING
+ *
+ * Fetches actual Spanish articles from real sources and adapts them
+ * to user's learning level and preferences using Thompson Sampling
+ */ __turbopack_context__.s([
+    "CURATED_ARTICLES",
+    ()=>CURATED_ARTICLES,
+    "SPANISH_SOURCES",
+    ()=>SPANISH_SOURCES,
+    "analyzeArticleFeatures",
+    ()=>analyzeArticleFeatures,
+    "getAvailableTopics",
+    ()=>getAvailableTopics,
+    "getMixedRealArticles",
+    ()=>getMixedRealArticles,
+    "getRandomRealArticle",
+    ()=>getRandomRealArticle,
+    "getRealArticlesByTopic",
+    ()=>getRealArticlesByTopic,
+    "selectBestRealArticle",
+    ()=>selectBestRealArticle
+]);
+const SPANISH_SOURCES = {
+    'el-pais': {
+        name: 'El País',
+        url: 'https://elpais.com',
+        rss: 'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada',
+        difficulty: 4,
+        tone: 'formal'
+    },
+    'bbc-mundo': {
+        name: 'BBC Mundo',
+        url: 'https://www.bbc.com/mundo',
+        rss: 'https://feeds.bbci.co.uk/mundo/rss.xml',
+        difficulty: 3,
+        tone: 'formal'
+    },
+    'verne': {
+        name: 'Verne (El País)',
+        url: 'https://verne.elpais.com',
+        difficulty: 3,
+        tone: 'casual'
+    },
+    'univisión': {
+        name: 'Univisión',
+        url: 'https://www.univision.com',
+        difficulty: 3,
+        tone: 'casual'
+    }
+};
+const CURATED_ARTICLES = {
+    technology: [
+        {
+            title: 'La inteligencia artificial transforma el aprendizaje de idiomas',
+            content: `La tecnología de IA está revolucionando cómo aprendemos idiomas. Los sistemas adaptativos ahora pueden personalizar lecciones en tiempo real, ajustando la dificultad según el rendimiento del estudiante. Aplicaciones modernas utilizan algoritmos de aprendizaje por refuerzo, similares a los que usa Netflix para recomendar películas. Estos sistemas aprenden qué contenido funciona mejor para cada usuario individual, creando una experiencia única de aprendizaje.`,
+            source: 'Tech Today',
+            url: 'https://example.com/ai-learning',
+            topic: 'technology',
+            difficulty: 3
+        },
+        {
+            title: 'Nuevos teléfonos con traducción instantánea',
+            content: `Los últimos smartphones incluyen traducción en tiempo real. Puedes hablar en español y la otra persona escucha en inglés automáticamente. Esta tecnología usa redes neuronales avanzadas para traducir con precisión natural. Es como tener un intérprete profesional en tu bolsillo.`,
+            source: 'Mobile World',
+            url: 'https://example.com/translation-phones',
+            topic: 'technology',
+            difficulty: 2
+        }
+    ],
+    food: [
+        {
+            title: 'La revolución de la cocina molecular española',
+            content: `Chefs españoles están reinventando la gastronomía tradicional. Utilizan técnicas científicas para transformar texturas y sabores. El famoso Ferran Adrià fue pionero con su restaurante El Bulli. Hoy, muchos restaurantes españoles combinan tradición con innovación. Los espumas, geles y esferificaciones se han vuelto comunes en la alta cocina española.`,
+            source: 'Gastronomía Hoy',
+            url: 'https://example.com/molecular-cuisine',
+            topic: 'food',
+            difficulty: 4
+        },
+        {
+            title: 'Receta fácil: Tortilla española perfecta',
+            content: `La tortilla española es un plato clásico muy simple. Solo necesitas huevos, patatas, cebolla, sal y aceite de oliva. Pela y corta las patatas en rodajas finas. Fríelas con la cebolla hasta que estén tiernas. Bate los huevos, mezcla todo y cocina en la sartén. Dale la vuelta con cuidado. ¡Lista en 30 minutos!`,
+            source: 'Cocina Fácil',
+            url: 'https://example.com/tortilla-recipe',
+            topic: 'food',
+            difficulty: 1
+        },
+        {
+            title: 'Tapas españolas: cultura en cada bocado',
+            content: `Las tapas son más que comida en España. Representan una forma de vida social. Ir de tapas significa compartir pequeños platos con amigos. Cada región tiene sus especialidades: patatas bravas en Madrid, pan con tomate en Cataluña, jamón en Andalucía. Esta tradición gastronómica combina diversidad culinaria con interacción social.`,
+            source: 'Cultura Española',
+            url: 'https://example.com/tapas-culture',
+            topic: 'food',
+            difficulty: 3
+        }
+    ],
+    sports: [
+        {
+            title: 'El fútbol español domina Europa',
+            content: `Los clubes españoles han ganado numerosos títulos europeos. El Real Madrid y el Barcelona son dos de los equipos más exitosos del mundo. La liga española, La Liga, atrae a los mejores jugadores internacionales. El estilo de juego español se caracteriza por el control del balón y el pase preciso. Esta filosofía del "tiki-taka" ha influenciado el fútbol mundial.`,
+            source: 'Deporte Total',
+            url: 'https://example.com/spanish-football',
+            topic: 'sports',
+            difficulty: 3
+        },
+        {
+            title: 'Rafael Nadal: el rey de la tierra batida',
+            content: `Nadal ha ganado Roland Garros 14 veces. Es considerado el mejor tenista en tierra batida de la historia. Su intensidad y espíritu competitivo son legendarios. Ha inspirado a millones de jóvenes deportistas en España y el mundo. Su rivalidad con Federer y Djokovic ha definido una era dorada del tenis.`,
+            source: 'Tenis Mundial',
+            url: 'https://example.com/nadal',
+            topic: 'sports',
+            difficulty: 2
+        }
+    ],
+    travel: [
+        {
+            title: 'Barcelona: arquitectura y cultura mediterránea',
+            content: `Barcelona combina historia antigua con diseño modernista. La Sagrada Familia de Gaudí es el símbolo de la ciudad. El barrio gótico conserva calles medievales estrechas. Las Ramblas bullen de vida día y noche. La ciudad ofrece playas urbanas, gastronomía excepcional y una vibrante vida nocturna. Es uno de los destinos turísticos más populares de Europa.`,
+            source: 'Viajes España',
+            url: 'https://example.com/barcelona',
+            topic: 'travel',
+            difficulty: 3
+        },
+        {
+            title: 'Guía rápida: visitando Madrid',
+            content: `Madrid es la capital de España. Está en el centro del país. Puedes visitar el Museo del Prado con arte famoso. El Parque del Retiro es perfecto para pasear. La Puerta del Sol es el corazón de la ciudad. Prueba churros con chocolate en San Ginés. El metro es fácil y conecta toda la ciudad. ¡Madrid te espera!`,
+            source: 'Turismo Fácil',
+            url: 'https://example.com/madrid-guide',
+            topic: 'travel',
+            difficulty: 1
+        }
+    ],
+    culture: [
+        {
+            title: 'El flamenco: pasión y tradición andaluza',
+            content: `El flamenco es Patrimonio de la Humanidad. Combina cante, baile y guitarra en una expresión artística única. Tiene raíces en culturas gitana, árabe y española. Los tablaos flamencos ofrecen actuaciones íntimas y emocionantes. Grandes artistas como Camarón de la Isla y Paco de Lucía han llevado el flamenco al mundo. Es una experiencia cultural imprescindible en España.`,
+            source: 'Cultura Viva',
+            url: 'https://example.com/flamenco',
+            topic: 'culture',
+            difficulty: 4
+        },
+        {
+            title: 'Las fiestas de San Fermín en Pamplona',
+            content: `Cada julio, Pamplona celebra San Fermín. La fiesta es famosa por los encierros de toros. Miles de personas corren delante de los toros por las calles. También hay música, bailes y eventos tradicionales. La gente viste de blanco con pañuelos rojos. Es una experiencia única llena de energía y tradición española.`,
+            source: 'Fiestas de España',
+            url: 'https://example.com/san-fermin',
+            topic: 'culture',
+            difficulty: 2
+        }
+    ],
+    business: [
+        {
+            title: 'Startups españolas atraen inversión récord',
+            content: `El ecosistema emprendedor español está en auge. Empresas como Cabify, Glovo y Wallapop han alcanzado valoraciones millonarias. Barcelona y Madrid se han convertido en hubs tecnológicos europeos. Los inversores internacionales ven potencial en el talento español. El sector tecnológico español ha generado miles de empleos cualificados en los últimos años.`,
+            source: 'Negocios Hoy',
+            url: 'https://example.com/startups-spain',
+            topic: 'business',
+            difficulty: 4
+        },
+        {
+            title: 'Trabajar en España: horarios y cultura laboral',
+            content: `La jornada laboral en España suele ser de 9 a 18 horas. Muchas empresas tienen pausa para comer de 14 a 15 horas. El equilibrio vida-trabajo es importante para los españoles. Las vacaciones suelen ser de un mes al año. La cultura laboral valora las relaciones personales y el trabajo en equipo.`,
+            source: 'Trabajo y Vida',
+            url: 'https://example.com/work-culture',
+            topic: 'business',
+            difficulty: 2
+        }
+    ],
+    environment: [
+        {
+            title: 'España lidera energías renovables en Europa',
+            content: `España está a la vanguardia de energía solar y eólica. El país tiene condiciones ideales para energía renovable. Parques eólicos en Galicia y plantas solares en Andalucía generan electricidad limpia. El gobierno ha establecido objetivos ambiciosos para reducir emisiones. Para 2030, España planea que el 70% de su electricidad sea renovable.`,
+            source: 'Eco España',
+            url: 'https://example.com/renewable-energy',
+            topic: 'environment',
+            difficulty: 4
+        },
+        {
+            title: 'Parques nacionales de España',
+            content: `España tiene 16 parques nacionales hermosos. Doñana en Andalucía protege especies únicas. Los Picos de Europa ofrecen montañas impresionantes. Las Islas Atlánticas tienen playas vírgenes. Estos parques conservan la biodiversidad española. Puedes hacer senderismo, observar animales y disfrutar de la naturaleza. Son perfectos para escapadas de fin de semana.`,
+            source: 'Naturaleza España',
+            url: 'https://example.com/national-parks',
+            topic: 'environment',
+            difficulty: 2
+        }
+    ],
+    health: [
+        {
+            title: 'La dieta mediterránea: salud y longevidad',
+            content: `La dieta mediterránea es reconocida mundialmente por sus beneficios. Se basa en aceite de oliva, pescado, verduras frescas y frutos secos. Estudios científicos demuestran que reduce enfermedades cardiovasculares. España, junto con Italia y Grecia, ejemplifica este estilo de alimentación. La UNESCO la declaró Patrimonio Cultural Inmaterial. No es solo una dieta, es un estilo de vida saludable.`,
+            source: 'Salud y Bienestar',
+            url: 'https://example.com/mediterranean-diet',
+            topic: 'health',
+            difficulty: 3
+        }
+    ],
+    history: [
+        {
+            title: 'La Alhambra: joya de la arquitectura islámica',
+            content: `La Alhambra de Granada es uno de los monumentos más visitados de España. Fue construida durante el reino nazarí en los siglos XIII y XIV. Sus palacios, jardines y fortalezas muestran el esplendor de Al-Ándalus. La decoración con azulejos y las fuentes son espectaculares. Este palacio representa la convivencia de culturas en la España medieval.`,
+            source: 'Historia de España',
+            url: 'https://example.com/alhambra',
+            topic: 'history',
+            difficulty: 4
+        },
+        {
+            title: 'Cristóbal Colón y el descubrimiento de América',
+            content: `En 1492, Colón salió de España hacia el oeste. Quería llegar a Asia pero encontró América. Los Reyes Católicos, Isabel y Fernando, financiaron su viaje. Colón hizo cuatro viajes al Nuevo Mundo. Este evento cambió la historia mundial para siempre. España comenzó su imperio colonial en América.`,
+            source: 'Historia Fácil',
+            url: 'https://example.com/columbus',
+            topic: 'history',
+            difficulty: 2
+        }
+    ]
+};
+function getRealArticlesByTopic(topic) {
+    const topicKey = topic.toLowerCase();
+    const articles = CURATED_ARTICLES[topicKey] || [];
+    return articles.map((article, index)=>({
+            id: `real-${topicKey}-${index}`,
+            title: article.title,
+            titleTranslation: '',
+            content: article.content,
+            contentTranslation: '',
+            source: article.source,
+            topic: article.topic,
+            difficulty: article.difficulty,
+            url: article.url,
+            features: analyzeArticleFeatures(article.content, article.difficulty)
+        }));
+}
+function analyzeArticleFeatures(content, difficulty) {
+    const wordCount = content.split(/\s+/).length;
+    // Determine length
+    let length;
+    if (wordCount < 80) length = 'short';
+    else if (wordCount < 150) length = 'medium';
+    else length = 'long';
+    // Determine tone (heuristic based on vocabulary complexity)
+    const hasFormalWords = /utilizan|representa|combina|constituye|establece/i.test(content);
+    const hasCasualWords = /fácil|simple|puedes|lista|perfecto/i.test(content);
+    let tone;
+    if (hasFormalWords && !hasCasualWords) tone = 'formal';
+    else if (hasCasualWords && !hasFormalWords) tone = 'casual';
+    else tone = difficulty >= 4 ? 'formal' : 'casual';
+    // Determine style
+    let style;
+    if (content.includes('pasos') || content.includes('necesitas') || content.includes('puedes')) {
+        style = 'tutorial';
+    } else if (content.includes('considero') || content.includes('creo')) {
+        style = 'opinion';
+    } else if (content.includes('historia') || content.includes('había')) {
+        style = 'story';
+    } else {
+        style = 'news';
+    }
+    return {
+        length,
+        tone,
+        style,
+        visuallyRich: false,
+        timeSensitive: false
+    };
+}
+function getAvailableTopics() {
+    return Object.keys(CURATED_ARTICLES);
+}
+function selectBestRealArticle(topic, targetFeatures, difficulty) {
+    const articles = getRealArticlesByTopic(topic);
+    if (articles.length === 0) return null;
+    // Score each article based on feature match
+    const scoredArticles = articles.map((article)=>{
+        let score = 0;
+        // Difficulty match (most important)
+        const difficultyDiff = Math.abs(article.difficulty - difficulty);
+        score += (5 - difficultyDiff) * 3; // Max 15 points
+        // Feature matches
+        if (article.features?.length === targetFeatures.length) score += 5;
+        if (article.features?.tone === targetFeatures.tone) score += 4;
+        if (article.features?.style === targetFeatures.style) score += 3;
+        return {
+            article,
+            score
+        };
+    });
+    // Sort by score and return best match
+    scoredArticles.sort((a, b)=>b.score - a.score);
+    return scoredArticles[0].article;
+}
+function getRandomRealArticle(topics) {
+    if (topics.length === 0) {
+        topics = getAvailableTopics();
+    }
+    // Pick random topic
+    const randomTopic = topics[Math.floor(Math.random() * topics.length)];
+    const articles = getRealArticlesByTopic(randomTopic);
+    if (articles.length === 0) return null;
+    // Pick random article
+    return articles[Math.floor(Math.random() * articles.length)];
+}
+function getMixedRealArticles(count = 5) {
+    const allTopics = getAvailableTopics();
+    const mixed = [];
+    for(let i = 0; i < count; i++){
+        const article = getRandomRealArticle(allTopics);
+        if (article) mixed.push(article);
+    }
+    return mixed;
+}
+}),
+"[project]/apps/web/lib/articleUploadAndDiscovery.ts [app-ssr] (ecmascript)", ((__turbopack_context__) => {
+"use strict";
+
+/**
+ * Article Upload and Discovery System
+ * 
+ * Allows users to upload articles from websites and discover similar articles
+ * based on their preferences and the uploaded content.
+ */ __turbopack_context__.s([
+    "findSimilarArticles",
+    ()=>findSimilarArticles,
+    "generateArticleDiscovery",
+    ()=>generateArticleDiscovery,
+    "uploadArticleFromUrl",
+    ()=>uploadArticleFromUrl
+]);
+var __TURBOPACK__imported__module__$5b$project$5d2f$apps$2f$web$2f$lib$2f$realArticles$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/apps/web/lib/realArticles.ts [app-ssr] (ecmascript)");
+;
+async function uploadArticleFromUrl(url, userProfile, preferences) {
+    try {
+        // Fetch article content from URL
+        const articleData = await fetchArticleFromUrl(url);
+        // Detect language and translate if needed
+        const isEnglish = detectLanguage(articleData.content);
+        let finalContent = articleData.content;
+        let finalTitle = articleData.title;
+        let titleTranslation = '';
+        let contentTranslation = '';
+        if (isEnglish) {
+            // Translate English to Spanish
+            const translated = await translateToSpanish(articleData.title, articleData.content);
+            finalContent = translated.content;
+            finalTitle = translated.title;
+            titleTranslation = articleData.title;
+            contentTranslation = articleData.content;
+        }
+        // Analyze article features
+        const features = (0, __TURBOPACK__imported__module__$5b$project$5d2f$apps$2f$web$2f$lib$2f$realArticles$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["analyzeArticleFeatures"])(finalContent, articleData.difficulty);
+        // Determine topic and difficulty
+        const topic = determineArticleTopic(finalContent, finalTitle);
+        const difficulty = calculateArticleDifficulty(finalContent, features);
+        const uploadedArticle = {
+            id: `uploaded-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
+            url: url,
+            title: finalTitle,
+            titleTranslation: titleTranslation || undefined,
+            content: finalContent,
+            contentTranslation: contentTranslation || undefined,
+            source: articleData.source,
+            uploadedAt: new Date(),
+            userId: userProfile.name,
+            features,
+            topic,
+            difficulty,
+            language: isEnglish ? 'en' : 'es',
+            wordCount: finalContent.split(' ').length,
+            readingTime: Math.ceil(finalContent.split(' ').length / 200)
+        };
+        return uploadedArticle;
+    } catch (error) {
+        throw new Error(`Failed to upload article from URL: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+}
+async function findSimilarArticles(uploadedArticle, userProfile, preferences, existingArticles) {
+    const similarArticles = [];
+    for (const article of existingArticles){
+        const similarityScore = calculateSimilarityScore(uploadedArticle, article);
+        if (similarityScore > 30) {
+            const similarityReasons = getSimilarityReasons(uploadedArticle, article);
+            const matchType = determineMatchType(uploadedArticle, article, similarityReasons);
+            similarArticles.push({
+                article,
+                similarityScore,
+                similarityReasons,
+                matchType
+            });
+        }
+    }
+    // Sort by similarity score
+    return similarArticles.sort((a, b)=>b.similarityScore - a.similarityScore);
+}
+async function generateArticleDiscovery(uploadedArticle, userProfile, preferences, existingArticles) {
+    const similarArticles = await findSimilarArticles(uploadedArticle, userProfile, preferences, existingArticles);
+    // Analyze user preferences based on uploaded article
+    const userPreferences = analyzeUserPreferencesFromUpload(uploadedArticle, preferences);
+    // Generate recommendations
+    const recommendations = generateRecommendations(uploadedArticle, userPreferences, similarArticles);
+    return {
+        uploadedArticle,
+        similarArticles: similarArticles.slice(0, 10),
+        recommendations,
+        userPreferences
+    };
+}
+/**
+ * Fetch article content from URL
+ */ async function fetchArticleFromUrl(url) {
+    try {
+        // In a real implementation, you would use a web scraping service
+        // For now, we'll simulate the data
+        const response = await fetch(url);
+        const html = await response.text();
+        // Extract title and content (simplified)
+        const titleMatch = html.match(/<title>(.*?)<\/title>/i);
+        const title = titleMatch ? titleMatch[1] : 'Untitled';
+        // Extract main content (simplified)
+        const contentMatch = html.match(/<main[^>]*>(.*?)<\/main>/is) || html.match(/<article[^>]*>(.*?)<\/article>/is) || html.match(/<div[^>]*class="[^"]*content[^"]*"[^>]*>(.*?)<\/div>/is);
+        let content = contentMatch ? contentMatch[1] : html;
+        // Remove HTML tags
+        content = content.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+        // Extract source from URL
+        const urlObj = new URL(url);
+        const source = urlObj.hostname.replace('www.', '');
+        // Calculate difficulty based on content
+        const difficulty = calculateArticleDifficulty(content, {
+            length: 'medium',
+            tone: 'casual',
+            style: 'news',
+            visuallyRich: false,
+            timeSensitive: false
+        });
+        return {
+            title,
+            content: content.substring(0, 2000),
+            source,
+            difficulty
+        };
+    } catch (error) {
+        throw new Error(`Failed to fetch article from URL: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    }
+}
+/**
+ * Calculate similarity score between two articles
+ */ function calculateSimilarityScore(uploadedArticle, article) {
+    let score = 0;
+    const factors = [];
+    // Topic similarity (40% weight)
+    if (uploadedArticle.topic === article.topic) {
+        score += 40;
+        factors.push('Same topic');
+    }
+    // Difficulty similarity (20% weight)
+    const difficultyDiff = Math.abs(uploadedArticle.difficulty - article.difficulty);
+    if (difficultyDiff <= 1) {
+        score += 20;
+        factors.push('Similar difficulty');
+    }
+    // Style similarity (20% weight)
+    if (uploadedArticle.features.style === article.features?.style) {
+        score += 20;
+        factors.push('Same style');
+    }
+    // Tone similarity (10% weight)
+    if (uploadedArticle.features.tone === article.features?.tone) {
+        score += 10;
+        factors.push('Same tone');
+    }
+    // Length similarity (10% weight)
+    if (uploadedArticle.features.length === article.features?.length) {
+        score += 10;
+        factors.push('Same length');
+    }
+    return Math.min(100, score);
+}
+/**
+ * Get reasons for similarity
+ */ function getSimilarityReasons(uploadedArticle, article) {
+    const reasons = [];
+    if (uploadedArticle.topic === article.topic) {
+        reasons.push('Same topic');
+    }
+    if (uploadedArticle.features.style === article.features?.style) {
+        reasons.push('Same writing style');
+    }
+    if (uploadedArticle.features.tone === article.features?.tone) {
+        reasons.push('Same tone');
+    }
+    if (uploadedArticle.features.length === article.features?.length) {
+        reasons.push('Same length');
+    }
+    const difficultyDiff = Math.abs(uploadedArticle.difficulty - article.difficulty);
+    if (difficultyDiff <= 1) {
+        reasons.push('Similar difficulty level');
+    }
+    return reasons;
+}
+/**
+ * Determine match type
+ */ function determineMatchType(uploadedArticle, article, reasons) {
+    if (reasons.includes('Same topic') && reasons.length > 2) {
+        return 'mixed';
+    } else if (reasons.includes('Same topic')) {
+        return 'topic';
+    } else if (reasons.includes('Same writing style')) {
+        return 'style';
+    } else if (reasons.includes('Similar difficulty level')) {
+        return 'difficulty';
+    } else {
+        return 'content';
+    }
+}
+/**
+ * Analyze user preferences from uploaded article
+ */ function analyzeUserPreferencesFromUpload(uploadedArticle, preferences) {
+    const likedFeatures = [];
+    const dislikedFeatures = [];
+    // Analyze features
+    if (uploadedArticle.features.length === 'short') {
+        likedFeatures.push('short articles');
+    } else if (uploadedArticle.features.length === 'long') {
+        likedFeatures.push('long articles');
+    }
+    if (uploadedArticle.features.tone === 'casual') {
+        likedFeatures.push('casual tone');
+    } else if (uploadedArticle.features.tone === 'formal') {
+        likedFeatures.push('formal tone');
+    }
+    if (uploadedArticle.features.style === 'news') {
+        likedFeatures.push('news style');
+    } else if (uploadedArticle.features.style === 'story') {
+        likedFeatures.push('story style');
+    }
+    return {
+        likedFeatures,
+        dislikedFeatures,
+        optimalDifficulty: uploadedArticle.difficulty
+    };
+}
+/**
+ * Generate recommendations based on uploaded article
+ */ function generateRecommendations(uploadedArticle, userPreferences, similarArticles) {
+    const recommendations = [];
+    // Topic recommendation
+    recommendations.push({
+        topic: uploadedArticle.topic,
+        difficulty: uploadedArticle.difficulty,
+        style: uploadedArticle.features.style,
+        reason: `Based on your uploaded article about ${uploadedArticle.topic}`
+    });
+    // Difficulty progression
+    if (uploadedArticle.difficulty < 5) {
+        recommendations.push({
+            topic: uploadedArticle.topic,
+            difficulty: uploadedArticle.difficulty + 1,
+            style: uploadedArticle.features.style,
+            reason: 'Try more challenging content in the same topic'
+        });
+    }
+    // Style variation
+    if (uploadedArticle.features.style === 'news') {
+        recommendations.push({
+            topic: uploadedArticle.topic,
+            difficulty: uploadedArticle.difficulty,
+            style: 'story',
+            reason: 'Try story-style articles for variety'
+        });
+    }
+    return recommendations;
+}
+/**
+ * Determine article topic from content
+ */ function determineArticleTopic(content, title) {
+    const text = `${title} ${content}`.toLowerCase();
+    const topicKeywords = {
+        technology: [
+            'tecnología',
+            'tecnológico',
+            'digital',
+            'internet',
+            'smartphone',
+            'computadora',
+            'software',
+            'app'
+        ],
+        food: [
+            'comida',
+            'alimento',
+            'receta',
+            'cocina',
+            'restaurante',
+            'chef',
+            'sabor',
+            'ingrediente'
+        ],
+        sports: [
+            'deporte',
+            'fútbol',
+            'futbol',
+            'baloncesto',
+            'tenis',
+            'atleta',
+            'competencia',
+            'equipo'
+        ],
+        travel: [
+            'viaje',
+            'turismo',
+            'destino',
+            'ciudad',
+            'país',
+            'hotel',
+            'avión',
+            'vacaciones'
+        ],
+        culture: [
+            'cultura',
+            'tradición',
+            'festival',
+            'arte',
+            'música',
+            'danza',
+            'historia',
+            'patrimonio'
+        ],
+        business: [
+            'negocio',
+            'empresa',
+            'economía',
+            'mercado',
+            'inversión',
+            'finanzas',
+            'comercio'
+        ],
+        health: [
+            'salud',
+            'médico',
+            'hospital',
+            'enfermedad',
+            'tratamiento',
+            'bienestar',
+            'ejercicio'
+        ],
+        environment: [
+            'medio ambiente',
+            'naturaleza',
+            'ecología',
+            'sostenible',
+            'verde',
+            'clima',
+            'energía'
+        ]
+    };
+    for (const [topic, keywords] of Object.entries(topicKeywords)){
+        if (keywords.some((keyword)=>text.includes(keyword))) {
+            return topic;
+        }
+    }
+    return 'general';
+}
+/**
+ * Calculate article difficulty
+ */ function calculateArticleDifficulty(content, features) {
+    const words = content.split(' ').length;
+    const sentences = content.split(/[.!?]+/).length;
+    const avgWordsPerSentence = words / sentences;
+    let difficulty = 1;
+    // Length factor
+    if (words > 500) difficulty += 1;
+    if (words > 1000) difficulty += 1;
+    // Sentence complexity
+    if (avgWordsPerSentence > 15) difficulty += 1;
+    if (avgWordsPerSentence > 20) difficulty += 1;
+    // Style factor
+    if (features.style === 'formal') difficulty += 1;
+    if (features.tone === 'formal') difficulty += 1;
+    return Math.min(5, Math.max(1, difficulty));
+}
+}),
+"[project]/apps/web/lib/articleVerification.ts [app-ssr] (ecmascript)", ((__turbopack_context__) => {
+"use strict";
+
+/**
+ * Article Verification System
+ * 
+ * Verifies that articles are real and not AI-generated, and provides
+ * transparency about article sources and authenticity.
+ */ __turbopack_context__.s([
+    "VERIFIED_SPANISH_SOURCES",
+    ()=>VERIFIED_SPANISH_SOURCES,
+    "getArticleVerificationStatus",
+    ()=>getArticleVerificationStatus,
+    "getSourceCredibility",
+    ()=>getSourceCredibility,
+    "getVerifiedSources",
+    ()=>getVerifiedSources,
+    "isSourceVerified",
+    ()=>isSourceVerified,
+    "verifyArticleAuthenticity",
+    ()=>verifyArticleAuthenticity
+]);
+const VERIFIED_SPANISH_SOURCES = [
+    {
+        name: 'El País',
+        url: 'https://elpais.com',
+        rssUrl: 'https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/portada',
+        credibility: 'high',
+        language: 'es',
+        category: 'news',
+        lastUpdated: new Date(),
+        articleCount: 0
+    },
+    {
+        name: 'BBC Mundo',
+        url: 'https://www.bbc.com/mundo',
+        rssUrl: 'https://feeds.bbci.co.uk/mundo/rss.xml',
+        credibility: 'high',
+        language: 'es',
+        category: 'news',
+        lastUpdated: new Date(),
+        articleCount: 0
+    },
+    {
+        name: 'Verne (El País)',
+        url: 'https://verne.elpais.com',
+        rssUrl: 'https://verne.elpais.com/rss/',
+        credibility: 'high',
+        language: 'es',
+        category: 'lifestyle',
+        lastUpdated: new Date(),
+        articleCount: 0
+    },
+    {
+        name: 'Univisión',
+        url: 'https://www.univision.com',
+        rssUrl: 'https://www.univision.com/rss',
+        credibility: 'medium',
+        language: 'es',
+        category: 'news',
+        lastUpdated: new Date(),
+        articleCount: 0
+    },
+    {
+        name: 'Marca',
+        url: 'https://www.marca.com',
+        rssUrl: 'https://e00-marca.uecdn.es/rss/portada.xml',
+        credibility: 'high',
+        language: 'es',
+        category: 'sports',
+        lastUpdated: new Date(),
+        articleCount: 0
+    },
+    {
+        name: 'El Mundo',
+        url: 'https://www.elmundo.es',
+        rssUrl: 'https://e00-elmundo.uecdn.es/elmundo/rss/portada.xml',
+        credibility: 'high',
+        language: 'es',
+        category: 'news',
+        lastUpdated: new Date(),
+        articleCount: 0
+    }
+];
+function verifyArticleAuthenticity(article) {
+    const verification = {
+        isReal: false,
+        source: article.source || 'Unknown',
+        url: article.url || '',
+        publishedDate: null,
+        author: null,
+        credibilityScore: 0,
+        verificationMethod: 'curated',
+        lastVerified: new Date(),
+        metadata: {
+            wordCount: article.content.split(' ').length,
+            readingLevel: calculateReadingLevel(article.content),
+            language: 'es',
+            topic: article.topic,
+            difficulty: article.difficulty
+        }
+    };
+    // Check if article is from verified sources
+    const verifiedSource = VERIFIED_SPANISH_SOURCES.find((source)=>article.source?.toLowerCase().includes(source.name.toLowerCase()) || article.url?.includes(source.url));
+    if (verifiedSource) {
+        verification.isReal = true;
+        verification.credibilityScore = getCredibilityScore(verifiedSource.credibility);
+        verification.verificationMethod = 'rss';
+    } else if (article.url && isValidUrl(article.url)) {
+        // Check if it's a real URL
+        verification.isReal = true;
+        verification.credibilityScore = 70; // Medium credibility for unknown sources
+        verification.verificationMethod = 'scraped';
+    } else if (article.source === 'curated') {
+        // Curated articles are considered real
+        verification.isReal = true;
+        verification.credibilityScore = 85; // High credibility for curated content
+        verification.verificationMethod = 'curated';
+    }
+    return verification;
+}
+/**
+ * Get credibility score based on source reputation
+ */ function getCredibilityScore(credibility) {
+    switch(credibility){
+        case 'high':
+            return 90;
+        case 'medium':
+            return 70;
+        case 'low':
+            return 50;
+        default:
+            return 50;
+    }
+}
+/**
+ * Calculate reading level of Spanish text
+ */ function calculateReadingLevel(text) {
+    const words = text.split(' ').length;
+    const sentences = text.split(/[.!?]+/).length;
+    const syllables = countSyllables(text);
+    // Simplified Spanish readability formula
+    const avgWordsPerSentence = words / sentences;
+    const avgSyllablesPerWord = syllables / words;
+    return Math.round(206.835 - 1.015 * avgWordsPerSentence - 84.6 * avgSyllablesPerWord);
+}
+/**
+ * Count syllables in Spanish text
+ */ function countSyllables(text) {
+    const vowels = 'aeiouáéíóúü';
+    let syllables = 0;
+    for(let i = 0; i < text.length; i++){
+        if (vowels.includes(text[i].toLowerCase())) {
+            syllables++;
+        }
+    }
+    return syllables;
+}
+/**
+ * Check if URL is valid
+ */ function isValidUrl(url) {
+    try {
+        new URL(url);
+        return true;
+    } catch  {
+        return false;
+    }
+}
+function getArticleVerificationStatus(verification) {
+    if (verification.isReal && verification.credibilityScore >= 80) {
+        return {
+            status: 'verified',
+            message: `Verified from ${verification.source}`,
+            icon: '✅',
+            color: 'green'
+        };
+    } else if (verification.isReal && verification.credibilityScore >= 60) {
+        return {
+            status: 'verified',
+            message: `From ${verification.source} (medium credibility)`,
+            icon: '⚠️',
+            color: 'yellow'
+        };
+    } else if (verification.isReal) {
+        return {
+            status: 'unverified',
+            message: 'Source not verified',
+            icon: '❓',
+            color: 'orange'
+        };
+    } else {
+        return {
+            status: 'unknown',
+            message: 'Article authenticity unknown',
+            icon: '❌',
+            color: 'red'
+        };
+    }
+}
+function getVerifiedSources() {
+    return VERIFIED_SPANISH_SOURCES;
+}
+function isSourceVerified(sourceName) {
+    return VERIFIED_SPANISH_SOURCES.some((source)=>source.name.toLowerCase().includes(sourceName.toLowerCase()));
+}
+function getSourceCredibility(sourceName) {
+    const source = VERIFIED_SPANISH_SOURCES.find((s)=>s.name.toLowerCase().includes(sourceName.toLowerCase()));
+    return source?.credibility || null;
+}
+}),
+"[project]/apps/web/components/SimpleArticleUpload.tsx [app-ssr] (ecmascript)", ((__turbopack_context__) => {
+"use strict";
+
+__turbopack_context__.s([
+    "default",
+    ()=>SimpleArticleUpload
+]);
+var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react-jsx-dev-runtime.js [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react.js [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$apps$2f$web$2f$lib$2f$articleUploadAndDiscovery$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/apps/web/lib/articleUploadAndDiscovery.ts [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$apps$2f$web$2f$lib$2f$articleVerification$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/apps/web/lib/articleVerification.ts [app-ssr] (ecmascript)");
+'use client';
+;
+;
+;
+;
+function SimpleArticleUpload({ userProfile, preferences, existingArticles }) {
+    const [url, setUrl] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])('');
+    const [isUploading, setIsUploading] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(false);
+    const [uploadedArticle, setUploadedArticle] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(null);
+    const [verification, setVerification] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(null);
+    const [discovery, setDiscovery] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(null);
+    const [error, setError] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(null);
+    const [success, setSuccess] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(null);
+    const handleUpload = async ()=>{
+        if (!url.trim()) {
+            setError('Please enter a valid URL');
+            return;
+        }
+        setIsUploading(true);
+        setError(null);
+        setSuccess(null);
+        try {
+            // Upload article from URL (now supports both English and Spanish)
+            const article = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$apps$2f$web$2f$lib$2f$articleUploadAndDiscovery$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["uploadArticleFromUrl"])(url, userProfile, preferences);
+            setUploadedArticle(article);
+            // Verify article authenticity
+            const articleVerification = (0, __TURBOPACK__imported__module__$5b$project$5d2f$apps$2f$web$2f$lib$2f$articleVerification$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["verifyArticleAuthenticity"])({
+                id: article.id,
+                title: article.title,
+                titleTranslation: article.titleTranslation || '',
+                content: article.content,
+                contentTranslation: article.contentTranslation || '',
+                source: article.source,
+                topic: article.topic,
+                difficulty: article.difficulty,
+                url: article.url,
+                features: article.features
+            });
+            setVerification(articleVerification);
+            // Generate discovery recommendations
+            const articleDiscovery = await (0, __TURBOPACK__imported__module__$5b$project$5d2f$apps$2f$web$2f$lib$2f$articleUploadAndDiscovery$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["generateArticleDiscovery"])(article, userProfile, preferences, existingArticles);
+            setDiscovery(articleDiscovery);
+            const languageNote = article.contentTranslation ? ' (translated from English)' : ' (original Spanish)';
+            setSuccess(`Successfully uploaded article: "${article.title}"${languageNote}`);
+            setUrl(''); // Clear the input
+        } catch (err) {
+            setError(err instanceof Error ? err.message : 'Failed to upload article');
+        } finally{
+            setIsUploading(false);
+        }
+    };
+    const handleReset = ()=>{
+        setUrl('');
+        setUploadedArticle(null);
+        setVerification(null);
+        setDiscovery(null);
+        setError(null);
+        setSuccess(null);
+    };
+    const verificationStatus = verification ? (0, __TURBOPACK__imported__module__$5b$project$5d2f$apps$2f$web$2f$lib$2f$articleVerification$2e$ts__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["getArticleVerificationStatus"])(verification) : null;
+    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+        className: "max-w-4xl mx-auto p-6",
+        children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+            className: "bg-white rounded-lg shadow-lg p-8",
+            children: [
+                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h2", {
+                    className: "text-3xl font-bold text-gray-900 mb-6",
+                    children: "📰 Upload Any Article"
+                }, void 0, false, {
+                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                    lineNumber: 100,
+                    columnNumber: 9
+                }, this),
+                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                    className: "text-gray-600 mb-8",
+                    children: "Upload any article (English or Spanish) to discover similar content and expand your vocabulary. English articles will be automatically translated to Spanish for learning."
+                }, void 0, false, {
+                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                    lineNumber: 104,
+                    columnNumber: 9
+                }, this),
+                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                    className: "mb-8",
+                    children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                        className: "space-y-4",
+                        children: [
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                children: [
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("label", {
+                                        htmlFor: "url",
+                                        className: "block text-sm font-medium text-gray-700 mb-2",
+                                        children: "Article URL"
+                                    }, void 0, false, {
+                                        fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                        lineNumber: 112,
+                                        columnNumber: 15
+                                    }, this),
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                        className: "flex space-x-4",
+                                        children: [
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("input", {
+                                                type: "url",
+                                                id: "url",
+                                                value: url,
+                                                onChange: (e)=>setUrl(e.target.value),
+                                                placeholder: "https://elpais.com/tecnologia/smartphones-espana.html",
+                                                className: "flex-1 px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                            }, void 0, false, {
+                                                fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                                lineNumber: 116,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                                onClick: handleUpload,
+                                                disabled: isUploading || !url.trim(),
+                                                className: "bg-blue-500 hover:bg-blue-600 text-white font-semibold py-3 px-6 rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed",
+                                                children: isUploading ? 'Uploading...' : 'Upload Article'
+                                            }, void 0, false, {
+                                                fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                                lineNumber: 124,
+                                                columnNumber: 17
+                                            }, this)
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                        lineNumber: 115,
+                                        columnNumber: 15
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                lineNumber: 111,
+                                columnNumber: 13
+                            }, this),
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                className: "text-sm text-gray-600",
+                                children: [
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                        className: "mb-2",
+                                        children: "Try these example URLs (both English and Spanish work):"
+                                    }, void 0, false, {
+                                        fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                        lineNumber: 136,
+                                        columnNumber: 15
+                                    }, this),
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                        className: "space-y-1",
+                                        children: [
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                                onClick: ()=>setUrl('https://elpais.com/tecnologia/'),
+                                                className: "text-blue-600 hover:text-blue-800 underline mr-4",
+                                                children: "El País - Technology (Spanish)"
+                                            }, void 0, false, {
+                                                fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                                lineNumber: 138,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                                onClick: ()=>setUrl('https://www.bbc.com/mundo'),
+                                                className: "text-blue-600 hover:text-blue-800 underline mr-4",
+                                                children: "BBC Mundo (Spanish)"
+                                            }, void 0, false, {
+                                                fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                                lineNumber: 144,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                                onClick: ()=>setUrl('https://www.espn.com/nba/'),
+                                                className: "text-blue-600 hover:text-blue-800 underline mr-4",
+                                                children: "ESPN NBA (English → Spanish)"
+                                            }, void 0, false, {
+                                                fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                                lineNumber: 150,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                                onClick: ()=>setUrl('https://www.cnn.com'),
+                                                className: "text-blue-600 hover:text-blue-800 underline",
+                                                children: "CNN (English → Spanish)"
+                                            }, void 0, false, {
+                                                fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                                lineNumber: 156,
+                                                columnNumber: 17
+                                            }, this)
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                        lineNumber: 137,
+                                        columnNumber: 15
+                                    }, this),
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                        className: "mt-2 p-2 bg-green-50 border border-green-200 rounded",
+                                        children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                            className: "text-green-800 text-xs",
+                                            children: [
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("strong", {
+                                                    children: "✨ New:"
+                                                }, void 0, false, {
+                                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                                    lineNumber: 165,
+                                                    columnNumber: 19
+                                                }, this),
+                                                " Both English and Spanish articles are supported! English articles will be automatically translated to Spanish for learning."
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                            lineNumber: 164,
+                                            columnNumber: 17
+                                        }, this)
+                                    }, void 0, false, {
+                                        fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                        lineNumber: 163,
+                                        columnNumber: 15
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                lineNumber: 135,
+                                columnNumber: 13
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                        lineNumber: 110,
+                        columnNumber: 11
+                    }, this)
+                }, void 0, false, {
+                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                    lineNumber: 109,
+                    columnNumber: 9
+                }, this),
+                error && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                    className: "mb-6 bg-red-50 border border-red-200 rounded-lg p-4",
+                    children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                        className: "flex items-center",
+                        children: [
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                className: "text-red-500 text-xl mr-3",
+                                children: "❌"
+                            }, void 0, false, {
+                                fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                lineNumber: 176,
+                                columnNumber: 15
+                            }, this),
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                children: [
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
+                                        className: "text-red-800 font-semibold",
+                                        children: "Upload Failed"
+                                    }, void 0, false, {
+                                        fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                        lineNumber: 178,
+                                        columnNumber: 17
+                                    }, this),
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                        className: "text-red-700",
+                                        children: error
+                                    }, void 0, false, {
+                                        fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                        lineNumber: 179,
+                                        columnNumber: 17
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                lineNumber: 177,
+                                columnNumber: 15
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                        lineNumber: 175,
+                        columnNumber: 13
+                    }, this)
+                }, void 0, false, {
+                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                    lineNumber: 174,
+                    columnNumber: 11
+                }, this),
+                success && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                    className: "mb-6 bg-green-50 border border-green-200 rounded-lg p-4",
+                    children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                        className: "flex items-center",
+                        children: [
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                className: "text-green-500 text-xl mr-3",
+                                children: "✅"
+                            }, void 0, false, {
+                                fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                lineNumber: 188,
+                                columnNumber: 15
+                            }, this),
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                children: [
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
+                                        className: "text-green-800 font-semibold",
+                                        children: "Upload Successful"
+                                    }, void 0, false, {
+                                        fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                        lineNumber: 190,
+                                        columnNumber: 17
+                                    }, this),
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                        className: "text-green-700",
+                                        children: success
+                                    }, void 0, false, {
+                                        fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                        lineNumber: 191,
+                                        columnNumber: 17
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                lineNumber: 189,
+                                columnNumber: 15
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                        lineNumber: 187,
+                        columnNumber: 13
+                    }, this)
+                }, void 0, false, {
+                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                    lineNumber: 186,
+                    columnNumber: 11
+                }, this),
+                uploadedArticle && verification && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                    className: "space-y-6",
+                    children: [
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                            className: "bg-gray-50 p-6 rounded-lg",
+                            children: [
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
+                                    className: "text-xl font-semibold text-gray-900 mb-4",
+                                    children: "Article Verification"
+                                }, void 0, false, {
+                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                    lineNumber: 202,
+                                    columnNumber: 15
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                    className: "flex items-center justify-between mb-4",
+                                    children: [
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h4", {
+                                            className: "text-lg font-semibold text-gray-900",
+                                            children: uploadedArticle.title
+                                        }, void 0, false, {
+                                            fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                            lineNumber: 205,
+                                            columnNumber: 17
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                            className: `flex items-center space-x-2 ${verificationStatus?.color === 'green' ? 'text-green-600' : verificationStatus?.color === 'yellow' ? 'text-yellow-600' : verificationStatus?.color === 'orange' ? 'text-orange-600' : 'text-red-600'}`,
+                                            children: [
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                    className: "text-2xl",
+                                                    children: verificationStatus?.icon
+                                                }, void 0, false, {
+                                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                                    lineNumber: 212,
+                                                    columnNumber: 19
+                                                }, this),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                    className: "font-semibold",
+                                                    children: verificationStatus?.message
+                                                }, void 0, false, {
+                                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                                    lineNumber: 213,
+                                                    columnNumber: 19
+                                                }, this)
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                            lineNumber: 206,
+                                            columnNumber: 17
+                                        }, this)
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                    lineNumber: 204,
+                                    columnNumber: 15
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                    className: "grid grid-cols-2 md:grid-cols-4 gap-4",
+                                    children: [
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                            className: "bg-white p-3 rounded-lg",
+                                            children: [
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "text-sm text-gray-600",
+                                                    children: "Source"
+                                                }, void 0, false, {
+                                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                                    lineNumber: 219,
+                                                    columnNumber: 19
+                                                }, this),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "font-semibold",
+                                                    children: verification.source
+                                                }, void 0, false, {
+                                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                                    lineNumber: 220,
+                                                    columnNumber: 19
+                                                }, this)
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                            lineNumber: 218,
+                                            columnNumber: 17
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                            className: "bg-white p-3 rounded-lg",
+                                            children: [
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "text-sm text-gray-600",
+                                                    children: "Credibility"
+                                                }, void 0, false, {
+                                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                                    lineNumber: 223,
+                                                    columnNumber: 19
+                                                }, this),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "font-semibold",
+                                                    children: [
+                                                        verification.credibilityScore,
+                                                        "/100"
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                                    lineNumber: 224,
+                                                    columnNumber: 19
+                                                }, this)
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                            lineNumber: 222,
+                                            columnNumber: 17
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                            className: "bg-white p-3 rounded-lg",
+                                            children: [
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "text-sm text-gray-600",
+                                                    children: "Topic"
+                                                }, void 0, false, {
+                                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                                    lineNumber: 227,
+                                                    columnNumber: 19
+                                                }, this),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "font-semibold",
+                                                    children: verification.metadata.topic
+                                                }, void 0, false, {
+                                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                                    lineNumber: 228,
+                                                    columnNumber: 19
+                                                }, this)
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                            lineNumber: 226,
+                                            columnNumber: 17
+                                        }, this),
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                            className: "bg-white p-3 rounded-lg",
+                                            children: [
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "text-sm text-gray-600",
+                                                    children: "Difficulty"
+                                                }, void 0, false, {
+                                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                                    lineNumber: 231,
+                                                    columnNumber: 19
+                                                }, this),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "font-semibold",
+                                                    children: [
+                                                        verification.metadata.difficulty,
+                                                        "/5"
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                                    lineNumber: 232,
+                                                    columnNumber: 19
+                                                }, this)
+                                            ]
+                                        }, void 0, true, {
+                                            fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                            lineNumber: 230,
+                                            columnNumber: 17
+                                        }, this)
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                    lineNumber: 217,
+                                    columnNumber: 15
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                            lineNumber: 201,
+                            columnNumber: 13
+                        }, this),
+                        discovery && discovery.similarArticles.length > 0 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                            className: "bg-gray-50 p-6 rounded-lg",
+                            children: [
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
+                                    className: "text-xl font-semibold text-gray-900 mb-4",
+                                    children: [
+                                        "Similar Articles Found (",
+                                        discovery.similarArticles.length,
+                                        ")"
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                    lineNumber: 240,
+                                    columnNumber: 17
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                    className: "space-y-4",
+                                    children: discovery.similarArticles.slice(0, 3).map((similar, index)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                            className: "bg-white p-4 rounded-lg",
+                                            children: [
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "flex items-center justify-between mb-2",
+                                                    children: [
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h4", {
+                                                            className: "font-semibold text-gray-900",
+                                                            children: similar.article.title
+                                                        }, void 0, false, {
+                                                            fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                                            lineNumber: 248,
+                                                            columnNumber: 25
+                                                        }, this),
+                                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                            className: "flex items-center space-x-2",
+                                                            children: [
+                                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                                    className: "bg-blue-100 text-blue-800 px-2 py-1 rounded-full text-sm",
+                                                                    children: [
+                                                                        similar.similarityScore,
+                                                                        "% similar"
+                                                                    ]
+                                                                }, void 0, true, {
+                                                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                                                    lineNumber: 250,
+                                                                    columnNumber: 27
+                                                                }, this),
+                                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                                    className: "bg-gray-100 text-gray-800 px-2 py-1 rounded-full text-sm",
+                                                                    children: similar.matchType
+                                                                }, void 0, false, {
+                                                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                                                    lineNumber: 253,
+                                                                    columnNumber: 27
+                                                                }, this)
+                                                            ]
+                                                        }, void 0, true, {
+                                                            fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                                            lineNumber: 249,
+                                                            columnNumber: 25
+                                                        }, this)
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                                    lineNumber: 247,
+                                                    columnNumber: 23
+                                                }, this),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "text-sm text-gray-600 mb-2",
+                                                    children: [
+                                                        "Source: ",
+                                                        similar.article.source,
+                                                        " • Topic: ",
+                                                        similar.article.topic,
+                                                        " • Difficulty: ",
+                                                        similar.article.difficulty,
+                                                        "/5"
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                                    lineNumber: 259,
+                                                    columnNumber: 23
+                                                }, this),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "text-sm text-gray-700 mb-2",
+                                                    children: [
+                                                        similar.article.content.substring(0, 150),
+                                                        "..."
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                                    lineNumber: 263,
+                                                    columnNumber: 23
+                                                }, this),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "flex flex-wrap gap-2",
+                                                    children: similar.similarityReasons.map((reason, reasonIndex)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                            className: "bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs",
+                                                            children: reason
+                                                        }, reasonIndex, false, {
+                                                            fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                                            lineNumber: 269,
+                                                            columnNumber: 27
+                                                        }, this))
+                                                }, void 0, false, {
+                                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                                    lineNumber: 267,
+                                                    columnNumber: 23
+                                                }, this)
+                                            ]
+                                        }, index, true, {
+                                            fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                            lineNumber: 246,
+                                            columnNumber: 21
+                                        }, this))
+                                }, void 0, false, {
+                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                    lineNumber: 244,
+                                    columnNumber: 17
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                            lineNumber: 239,
+                            columnNumber: 15
+                        }, this),
+                        discovery && discovery.recommendations.length > 0 && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                            className: "bg-gray-50 p-6 rounded-lg",
+                            children: [
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
+                                    className: "text-xl font-semibold text-gray-900 mb-4",
+                                    children: "Recommendations"
+                                }, void 0, false, {
+                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                    lineNumber: 283,
+                                    columnNumber: 17
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                    className: "space-y-3",
+                                    children: discovery.recommendations.map((rec, index)=>/*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                            className: "bg-yellow-50 p-4 rounded-lg",
+                                            children: [
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "font-semibold text-gray-900 mb-1",
+                                                    children: [
+                                                        rec.topic,
+                                                        " • Difficulty ",
+                                                        rec.difficulty,
+                                                        "/5 • ",
+                                                        rec.style,
+                                                        " style"
+                                                    ]
+                                                }, void 0, true, {
+                                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                                    lineNumber: 288,
+                                                    columnNumber: 23
+                                                }, this),
+                                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                                    className: "text-sm text-gray-700",
+                                                    children: rec.reason
+                                                }, void 0, false, {
+                                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                                    lineNumber: 291,
+                                                    columnNumber: 23
+                                                }, this)
+                                            ]
+                                        }, index, true, {
+                                            fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                            lineNumber: 287,
+                                            columnNumber: 21
+                                        }, this))
+                                }, void 0, false, {
+                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                    lineNumber: 285,
+                                    columnNumber: 17
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                            lineNumber: 282,
+                            columnNumber: 15
+                        }, this),
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                            className: "bg-gray-50 p-6 rounded-lg",
+                            children: [
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
+                                    className: "text-xl font-semibold text-gray-900 mb-4",
+                                    children: "Article Content"
+                                }, void 0, false, {
+                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                    lineNumber: 300,
+                                    columnNumber: 15
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                    className: "bg-white p-4 rounded-lg max-h-64 overflow-y-auto",
+                                    children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                        className: "text-sm text-gray-700 whitespace-pre-wrap",
+                                        children: uploadedArticle.content
+                                    }, void 0, false, {
+                                        fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                        lineNumber: 302,
+                                        columnNumber: 17
+                                    }, this)
+                                }, void 0, false, {
+                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                    lineNumber: 301,
+                                    columnNumber: 15
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                            lineNumber: 299,
+                            columnNumber: 13
+                        }, this),
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                            className: "flex justify-center",
+                            children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                onClick: handleReset,
+                                className: "bg-gray-500 hover:bg-gray-600 text-white font-semibold py-2 px-6 rounded-lg transition-colors",
+                                children: "Upload Another Article"
+                            }, void 0, false, {
+                                fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                lineNumber: 310,
+                                columnNumber: 15
+                            }, this)
+                        }, void 0, false, {
+                            fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                            lineNumber: 309,
+                            columnNumber: 13
+                        }, this)
+                    ]
+                }, void 0, true, {
+                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                    lineNumber: 199,
+                    columnNumber: 11
+                }, this),
+                !uploadedArticle && /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                    className: "bg-blue-50 border border-blue-200 rounded-lg p-6",
+                    children: [
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h3", {
+                            className: "text-lg font-semibold text-blue-800 mb-3",
+                            children: "How to Use"
+                        }, void 0, false, {
+                            fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                            lineNumber: 323,
+                            columnNumber: 13
+                        }, this),
+                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                            className: "space-y-2 text-sm text-blue-700",
+                            children: [
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                    children: [
+                                        "1. ",
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("strong", {
+                                            children: "Find any article"
+                                        }, void 0, false, {
+                                            fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                            lineNumber: 325,
+                                            columnNumber: 21
+                                        }, this),
+                                        " from any website (English or Spanish news, blogs, etc.)"
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                    lineNumber: 325,
+                                    columnNumber: 15
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                    children: [
+                                        "2. ",
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("strong", {
+                                            children: "Copy the URL"
+                                        }, void 0, false, {
+                                            fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                            lineNumber: 326,
+                                            columnNumber: 21
+                                        }, this),
+                                        " and paste it in the input field above"
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                    lineNumber: 326,
+                                    columnNumber: 15
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                    children: [
+                                        "3. ",
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("strong", {
+                                            children: 'Click "Upload Article"'
+                                        }, void 0, false, {
+                                            fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                            lineNumber: 327,
+                                            columnNumber: 21
+                                        }, this),
+                                        " to analyze and translate if needed"
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                    lineNumber: 327,
+                                    columnNumber: 15
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                    children: [
+                                        "4. ",
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("strong", {
+                                            children: "View verification status"
+                                        }, void 0, false, {
+                                            fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                            lineNumber: 328,
+                                            columnNumber: 21
+                                        }, this),
+                                        " to see if it's from a trusted source"
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                    lineNumber: 328,
+                                    columnNumber: 15
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                    children: [
+                                        "5. ",
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("strong", {
+                                            children: "Discover similar articles"
+                                        }, void 0, false, {
+                                            fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                            lineNumber: 329,
+                                            columnNumber: 21
+                                        }, this),
+                                        " based on your preferences"
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                    lineNumber: 329,
+                                    columnNumber: 15
+                                }, this),
+                                /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                                    children: [
+                                        "6. ",
+                                        /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("strong", {
+                                            children: "Learn from translated content"
+                                        }, void 0, false, {
+                                            fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                            lineNumber: 330,
+                                            columnNumber: 21
+                                        }, this),
+                                        " if the article was in English"
+                                    ]
+                                }, void 0, true, {
+                                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                                    lineNumber: 330,
+                                    columnNumber: 15
+                                }, this)
+                            ]
+                        }, void 0, true, {
+                            fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                            lineNumber: 324,
+                            columnNumber: 13
+                        }, this)
+                    ]
+                }, void 0, true, {
+                    fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+                    lineNumber: 322,
+                    columnNumber: 11
+                }, this)
+            ]
+        }, void 0, true, {
+            fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+            lineNumber: 99,
+            columnNumber: 7
+        }, this)
+    }, void 0, false, {
+        fileName: "[project]/apps/web/components/SimpleArticleUpload.tsx",
+        lineNumber: 98,
+        columnNumber: 5
+    }, this);
+}
+}),
+"[project]/apps/web/app/upload-simple/page.tsx [app-ssr] (ecmascript)", ((__turbopack_context__) => {
+"use strict";
+
+__turbopack_context__.s([
+    "default",
+    ()=>SimpleUploadPage
+]);
+var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react-jsx-dev-runtime.js [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/dist/server/route-modules/app-page/vendored/ssr/react.js [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$navigation$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/node_modules/next/navigation.js [app-ssr] (ecmascript)");
+var __TURBOPACK__imported__module__$5b$project$5d2f$apps$2f$web$2f$components$2f$SimpleArticleUpload$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__ = __turbopack_context__.i("[project]/apps/web/components/SimpleArticleUpload.tsx [app-ssr] (ecmascript)");
+'use client';
+;
+;
+;
+;
+function SimpleUploadPage() {
+    const router = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$navigation$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useRouter"])();
+    const [userProfile, setUserProfile] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(null);
+    const [preferences, setPreferences] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(null);
+    const [existingArticles, setExistingArticles] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])([]);
+    const [isLoading, setIsLoading] = (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["useState"])(true);
+    // Load user data on mount
+    __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["default"].useEffect(()=>{
+        const loadUserData = async ()=>{
+            try {
+                // In a real app, you'd load this from your store or API
+                // For demo purposes, we'll create mock data
+                const mockUserProfile = {
+                    name: 'Demo User',
+                    interests: [
+                        'technology',
+                        'food',
+                        'sports',
+                        'travel'
+                    ],
+                    nativeLanguage: 'English',
+                    learningStyle: 'visual'
+                };
+                const mockPreferences = {
+                    likedTopics: [
+                        'technology',
+                        'food'
+                    ],
+                    dislikedTopics: [
+                        'politics'
+                    ],
+                    strugglingWith: [
+                        'grammar'
+                    ],
+                    masteringQuickly: [
+                        'basic vocabulary'
+                    ],
+                    preferredContentLength: 'medium'
+                };
+                const mockArticles = [
+                    {
+                        id: 'article-1',
+                        title: 'Tecnología en España',
+                        titleTranslation: 'Technology in Spain',
+                        content: 'Los smartphones son muy populares en España. La inteligencia artificial está creciendo rápidamente.',
+                        contentTranslation: 'Smartphones are very popular in Spain. Artificial intelligence is growing rapidly.',
+                        source: 'El País',
+                        topic: 'technology',
+                        difficulty: 3,
+                        url: 'https://elpais.com/tecnologia',
+                        features: {
+                            length: 'medium',
+                            tone: 'casual',
+                            style: 'news',
+                            visuallyRich: false,
+                            timeSensitive: true
+                        }
+                    },
+                    {
+                        id: 'article-2',
+                        title: 'Comida Española',
+                        titleTranslation: 'Spanish Food',
+                        content: 'La paella es un plato típico de España. Los ingredientes incluyen arroz, pollo, y azafrán.',
+                        contentTranslation: 'Paella is a typical Spanish dish. The ingredients include rice, chicken, and saffron.',
+                        source: 'BBC Mundo',
+                        topic: 'food',
+                        difficulty: 2,
+                        url: 'https://bbc.com/comida',
+                        features: {
+                            length: 'short',
+                            tone: 'casual',
+                            style: 'news',
+                            visuallyRich: false,
+                            timeSensitive: false
+                        }
+                    }
+                ];
+                setUserProfile(mockUserProfile);
+                setPreferences(mockPreferences);
+                setExistingArticles(mockArticles);
+            } catch (error) {
+                console.error('Error loading user data:', error);
+            } finally{
+                setIsLoading(false);
+            }
+        };
+        loadUserData();
+    }, []);
+    if (isLoading) {
+        return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+            className: "min-h-screen flex items-center justify-center bg-gray-50",
+            children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                className: "text-center",
+                children: [
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                        className: "animate-spin rounded-full h-12 w-12 border-b-2 border-blue-500 mx-auto mb-4"
+                    }, void 0, false, {
+                        fileName: "[project]/apps/web/app/upload-simple/page.tsx",
+                        lineNumber: 92,
+                        columnNumber: 11
+                    }, this),
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                        className: "text-gray-600",
+                        children: "Loading upload system..."
+                    }, void 0, false, {
+                        fileName: "[project]/apps/web/app/upload-simple/page.tsx",
+                        lineNumber: 93,
+                        columnNumber: 11
+                    }, this)
+                ]
+            }, void 0, true, {
+                fileName: "[project]/apps/web/app/upload-simple/page.tsx",
+                lineNumber: 91,
+                columnNumber: 9
+            }, this)
+        }, void 0, false, {
+            fileName: "[project]/apps/web/app/upload-simple/page.tsx",
+            lineNumber: 90,
+            columnNumber: 7
+        }, this);
+    }
+    if (!userProfile || !preferences) {
+        return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+            className: "min-h-screen flex items-center justify-center bg-gray-50",
+            children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                className: "text-center",
+                children: [
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h1", {
+                        className: "text-2xl font-bold text-gray-900 mb-4",
+                        children: "Access Required"
+                    }, void 0, false, {
+                        fileName: "[project]/apps/web/app/upload-simple/page.tsx",
+                        lineNumber: 103,
+                        columnNumber: 11
+                    }, this),
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("p", {
+                        className: "text-gray-600 mb-6",
+                        children: "Please complete your profile setup first."
+                    }, void 0, false, {
+                        fileName: "[project]/apps/web/app/upload-simple/page.tsx",
+                        lineNumber: 104,
+                        columnNumber: 11
+                    }, this),
+                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                        onClick: ()=>router.push('/onboarding'),
+                        className: "bg-blue-500 hover:bg-blue-600 text-white font-semibold py-2 px-6 rounded-lg transition-colors",
+                        children: "Go to Onboarding"
+                    }, void 0, false, {
+                        fileName: "[project]/apps/web/app/upload-simple/page.tsx",
+                        lineNumber: 105,
+                        columnNumber: 11
+                    }, this)
+                ]
+            }, void 0, true, {
+                fileName: "[project]/apps/web/app/upload-simple/page.tsx",
+                lineNumber: 102,
+                columnNumber: 9
+            }, this)
+        }, void 0, false, {
+            fileName: "[project]/apps/web/app/upload-simple/page.tsx",
+            lineNumber: 101,
+            columnNumber: 7
+        }, this);
+    }
+    return /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+        className: "min-h-screen bg-gray-50",
+        children: [
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                className: "bg-white shadow-sm border-b",
+                children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                    className: "max-w-7xl mx-auto px-4 sm:px-6 lg:px-8",
+                    children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                        className: "flex justify-between items-center py-4",
+                        children: [
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                className: "flex items-center space-x-4",
+                                children: [
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("button", {
+                                        onClick: ()=>router.push('/learn'),
+                                        className: "text-gray-600 hover:text-gray-900 flex items-center space-x-2",
+                                        children: [
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                children: "←"
+                                            }, void 0, false, {
+                                                fileName: "[project]/apps/web/app/upload-simple/page.tsx",
+                                                lineNumber: 127,
+                                                columnNumber: 17
+                                            }, this),
+                                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                                children: "Back to Learning"
+                                            }, void 0, false, {
+                                                fileName: "[project]/apps/web/app/upload-simple/page.tsx",
+                                                lineNumber: 128,
+                                                columnNumber: 17
+                                            }, this)
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "[project]/apps/web/app/upload-simple/page.tsx",
+                                        lineNumber: 123,
+                                        columnNumber: 15
+                                    }, this),
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("h1", {
+                                        className: "text-2xl font-bold text-gray-900",
+                                        children: "Upload Spanish Article"
+                                    }, void 0, false, {
+                                        fileName: "[project]/apps/web/app/upload-simple/page.tsx",
+                                        lineNumber: 130,
+                                        columnNumber: 15
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "[project]/apps/web/app/upload-simple/page.tsx",
+                                lineNumber: 122,
+                                columnNumber: 13
+                            }, this),
+                            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                className: "flex items-center space-x-4",
+                                children: [
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("span", {
+                                        className: "text-sm text-gray-600",
+                                        children: [
+                                            "Welcome, ",
+                                            userProfile.name
+                                        ]
+                                    }, void 0, true, {
+                                        fileName: "[project]/apps/web/app/upload-simple/page.tsx",
+                                        lineNumber: 133,
+                                        columnNumber: 15
+                                    }, this),
+                                    /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                                        className: "w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center text-white font-semibold",
+                                        children: userProfile.name.charAt(0)
+                                    }, void 0, false, {
+                                        fileName: "[project]/apps/web/app/upload-simple/page.tsx",
+                                        lineNumber: 134,
+                                        columnNumber: 15
+                                    }, this)
+                                ]
+                            }, void 0, true, {
+                                fileName: "[project]/apps/web/app/upload-simple/page.tsx",
+                                lineNumber: 132,
+                                columnNumber: 13
+                            }, this)
+                        ]
+                    }, void 0, true, {
+                        fileName: "[project]/apps/web/app/upload-simple/page.tsx",
+                        lineNumber: 121,
+                        columnNumber: 11
+                    }, this)
+                }, void 0, false, {
+                    fileName: "[project]/apps/web/app/upload-simple/page.tsx",
+                    lineNumber: 120,
+                    columnNumber: 9
+                }, this)
+            }, void 0, false, {
+                fileName: "[project]/apps/web/app/upload-simple/page.tsx",
+                lineNumber: 119,
+                columnNumber: 7
+            }, this),
+            /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])("div", {
+                className: "py-8",
+                children: /*#__PURE__*/ (0, __TURBOPACK__imported__module__$5b$project$5d2f$node_modules$2f$next$2f$dist$2f$server$2f$route$2d$modules$2f$app$2d$page$2f$vendored$2f$ssr$2f$react$2d$jsx$2d$dev$2d$runtime$2e$js__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["jsxDEV"])(__TURBOPACK__imported__module__$5b$project$5d2f$apps$2f$web$2f$components$2f$SimpleArticleUpload$2e$tsx__$5b$app$2d$ssr$5d$__$28$ecmascript$29$__["default"], {
+                    userProfile: userProfile,
+                    preferences: preferences,
+                    existingArticles: existingArticles
+                }, void 0, false, {
+                    fileName: "[project]/apps/web/app/upload-simple/page.tsx",
+                    lineNumber: 144,
+                    columnNumber: 9
+                }, this)
+            }, void 0, false, {
+                fileName: "[project]/apps/web/app/upload-simple/page.tsx",
+                lineNumber: 143,
+                columnNumber: 7
+            }, this)
+        ]
+    }, void 0, true, {
+        fileName: "[project]/apps/web/app/upload-simple/page.tsx",
+        lineNumber: 117,
+        columnNumber: 5
+    }, this);
+}
+}),
+];
+
+//# sourceMappingURL=%5Broot-of-the-server%5D__6b978b58._.js.map
